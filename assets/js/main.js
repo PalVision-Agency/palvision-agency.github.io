@@ -97,6 +97,8 @@ const I18N = {
     "c.email": "البريد الإلكتروني",
     "c.location": "الموقع",
     "c.city": "جنين، فلسطين",
+    "c.copied": "تم النسخ!",
+    "c.copy": "نسخ",
 
     "footer.tag": "إعلانات ذكية · مبيعات أكثر · نتائج حقيقية",
     "footer.rights": "جميع الحقوق محفوظة.",
@@ -130,6 +132,8 @@ function setLang(lang) {
   toggle.dataset.active = lang;
   toggle.setAttribute("aria-label", META[lang].toggle);
   toggle.title = META[lang].toggle;
+  const copyLabel = lang === "ar" ? I18N.ar["c.copy"] : "Copy";
+  document.querySelectorAll(".copy-btn").forEach((b) => { b.setAttribute("aria-label", copyLabel); b.title = copyLabel; });
   try { localStorage.setItem("pv-lang", lang); } catch (e) {}
 }
 
@@ -207,5 +211,28 @@ const reveal = new IntersectionObserver(
   { threshold: 0.12 }
 );
 document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
+
+// Copy contact details to the clipboard
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } finally { ta.remove(); }
+  return Promise.resolve();
+}
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    copyText(btn.dataset.copy).then(() => {
+      btn.classList.add("done");
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => btn.classList.remove("done"), 1600);
+    });
+  });
+});
 
 document.getElementById("year").textContent = new Date().getFullYear();
