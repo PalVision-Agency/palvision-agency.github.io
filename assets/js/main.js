@@ -145,7 +145,7 @@ function initialLang() {
     const saved = localStorage.getItem("pv-lang");
     if (saved === "ar" || saved === "en") return saved;
   } catch (e) {}
-  return (navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en";
+  return "ar";
 }
 
 setLang(initialLang());
